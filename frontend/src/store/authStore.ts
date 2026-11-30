@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { disconnectSocket } from '../api/socket';
 import { User } from '../types/auth.types';
 
 interface AuthState {
@@ -42,10 +43,12 @@ export const useAuthStore = create<AuthState>((set) => ({
       isInitialized: value,
     }),
 
-  clearAuth: () =>
+  clearAuth: () => {
+    disconnectSocket();
     set({
       user: null,
       accessToken: null,
       isAuthenticated: false,
-    }),
+    });
+  },
 }));

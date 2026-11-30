@@ -93,7 +93,7 @@ export class AuthService {
     };
   }
 
-  async refresh(refreshToken?: string): Promise<AuthTokensResult> {
+  async refresh(refreshToken?: string): Promise<AuthResult> {
     if (!refreshToken) {
       throw AppError.unauthorized('Refresh token is missing');
     }
@@ -113,8 +113,12 @@ export class AuthService {
     }
 
     await refreshTokenRepository.revokeById(storedToken._id);
+    const tokens = await this.issueTokens(user);
 
-    return this.issueTokens(user);
+    return {
+      user: this.formatUser(user),
+      ...tokens,
+    };
   }
 
   async logout(refreshToken?: string): Promise<void> {

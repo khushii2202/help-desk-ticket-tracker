@@ -1,5 +1,5 @@
-import { CssBaseline, ThemeProvider } from '@mui/material';
-import { useEffect } from 'react';
+import { Box, CircularProgress, CssBaseline, ThemeProvider } from '@mui/material';
+import { lazy, Suspense, useEffect } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { authApi } from './api/authApi';
@@ -7,14 +7,42 @@ import { AppLayout } from './components/AppLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { PublicOnlyRoute } from './components/PublicOnlyRoute';
 import { RoleRoute } from './components/RoleRoute';
-import { AdminUsersPage } from './pages/AdminUsersPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { LoginPage } from './pages/LoginPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { SignupPage } from './pages/SignupPage';
-import { TicketDetailsPage } from './pages/TicketDetailsPage';
 import { useAuthStore } from './store/authStore';
 import { theme } from './theme/theme';
+
+const LoginPage = lazy(() =>
+  import('./pages/LoginPage').then((m) => ({ default: m.LoginPage }))
+);
+const SignupPage = lazy(() =>
+  import('./pages/SignupPage').then((m) => ({ default: m.SignupPage }))
+);
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const TicketDetailsPage = lazy(() =>
+  import('./pages/TicketDetailsPage').then((m) => ({
+    default: m.TicketDetailsPage,
+  }))
+);
+const ProfilePage = lazy(() =>
+  import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage }))
+);
+const AdminUsersPage = lazy(() =>
+  import('./pages/AdminUsersPage').then((m) => ({ default: m.AdminUsersPage }))
+);
+
+const PageFallback = () => (
+  <Box
+    sx={{
+      minHeight: '60vh',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}
+  >
+    <CircularProgress />
+  </Box>
+);
 
 export const App = () => {
   const { setAuth, setInitialized, clearAuth } = useAuthStore();
@@ -24,12 +52,11 @@ export const App = () => {
       try {
         const refreshRes = await authApi.refresh();
         const accessToken = refreshRes.data?.accessToken;
-        if (accessToken) {
-          useAuthStore.getState().setAccessToken(accessToken);
-          const profileRes = await authApi.getProfile();
-          if (profileRes.data?.user) {
-            setAuth(profileRes.data.user, accessToken);
-          }
+        const user = refreshRes.data?.user;
+        if (accessToken && user) {
+          setAuth(user, accessToken);
+        } else {
+          clearAuth();
         }
       } catch {
         clearAuth();
@@ -58,26 +85,28 @@ export const App = () => {
         }}
       />
       <BrowserRouter>
-        <Routes>
-          <Route element={<PublicOnlyRoute />}>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
-          </Route>
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route element={<PublicOnlyRoute />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
+            </Route>
 
-          <Route element={<ProtectedRoute />}>
-            <Route element={<AppLayout />}>
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/tickets/:id" element={<TicketDetailsPage />} />
-              <Route path="/profile" element={<ProfilePage />} />
+            <Route element={<ProtectedRoute />}>
+              <Route element={<AppLayout />}>
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/tickets/:id" element={<TicketDetailsPage />} />
+                <Route path="/profile" element={<ProfilePage />} />
 
-              <Route element={<RoleRoute allowedRoles={['admin']} />}>
-                <Route path="/admin/users" element={<AdminUsersPage />} />
+                <Route element={<RoleRoute allowedRoles={['admin']} />}>
+                  <Route path="/admin/users" element={<AdminUsersPage />} />
+                </Route>
               </Route>
             </Route>
-          </Route>
 
-          <Route path="*" element={<Navigate to="/login" replace />} />
-        </Routes>
+            <Route path="*" element={<Navigate to="/login" replace />} />
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </ThemeProvider>
   );

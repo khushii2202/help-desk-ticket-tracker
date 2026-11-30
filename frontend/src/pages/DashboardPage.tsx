@@ -21,6 +21,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ApiRequestError } from '../api/makeRequest';
+import { getSocket } from '../api/socket';
 import { ticketApi } from '../api/ticketApi';
 import { CreateTicketDialog } from '../components/CreateTicketDialog';
 import {
@@ -45,7 +46,7 @@ const formatDate = (isoDate: string) =>
 
 export const DashboardPage = () => {
   const navigate = useNavigate();
-  const user = useAuthStore((state) => state.user);
+  const { user, accessToken } = useAuthStore();
 
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [meta, setMeta] = useState<PaginationMeta>({
@@ -100,6 +101,22 @@ export const DashboardPage = () => {
   useEffect(() => {
     fetchTickets();
   }, [fetchTickets]);
+
+  useEffect(() => {
+    if (!accessToken) return;
+
+    const socket = getSocket(accessToken);
+    const handleStatusUpdated = (payload: { ticket: Ticket }) => {
+      setTickets((prev) =>
+        prev.map((t) => (t._id === payload.ticket._id ? payload.ticket : t))
+      );
+    };
+
+    socket.on('ticket:statusUpdated', handleStatusUpdated);
+    return () => {
+      socket.off('ticket:statusUpdated', handleStatusUpdated);
+    };
+  }, [accessToken]);
 
   const hasActiveFilters = Boolean(
     searchInput.trim() || statusFilter || priorityFilter

@@ -1,4 +1,8 @@
 import { Types } from 'mongoose';
+import {
+  emitCommentAdded,
+  emitTicketStatusUpdated,
+} from '../config/socket';
 import { IComment, ITicket, IUser } from '../models';
 import { commentRepository, ticketRepository } from '../repositories';
 import { TicketPriority, TicketStatus, UserRole } from '../types/enums';
@@ -107,6 +111,7 @@ export class TicketService {
     if (!ticket) {
       throw AppError.notFound('Ticket not found');
     }
+    emitTicketStatusUpdated(ticket);
     return ticket;
   }
 
@@ -157,11 +162,13 @@ export class TicketService {
       );
     }
 
-    return commentRepository.create({
+    const comment = await commentRepository.create({
       ticket: ticket._id,
       author: user._id,
       content,
     });
+    emitCommentAdded(ticketId, comment);
+    return comment;
   }
 }
 

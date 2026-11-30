@@ -28,6 +28,7 @@ import { FormEvent, useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ApiRequestError } from '../api/makeRequest';
+import { getSocket } from '../api/socket';
 import { ticketApi } from '../api/ticketApi';
 import { ErrorState, LoadingState } from '../components/StateFeedback';
 import { PriorityBadge, StatusBadge } from '../components/TicketBadges';
@@ -51,7 +52,7 @@ const formatDateTime = (isoDate: string) =>
 export const TicketDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const user = useAuthStore((state) => state.user);
+  const { user, accessToken } = useAuthStore();
 
   const [ticket, setTicket] = useState<Ticket | null>(null);
   const [comments, setComments] = useState<TicketComment[]>([]);
@@ -92,6 +93,40 @@ export const TicketDetailsPage = () => {
   useEffect(() => {
     fetchTicketDetails();
   }, [fetchTicketDetails]);
+
+  useEffect(() => {
+    if (!id || !accessToken) return;
+
+    const socket = getSocket(accessToken);
+    socket.emit('ticket:join', id);
+
+    const handleStatusUpdated = (payload: { ticket: Ticket }) => {
+      if (payload.ticket._id === id) {
+        setTicket(payload.ticket);
+      }
+    };
+
+    const handleCommentAdded = (payload: {
+      ticketId: string;
+      comment: TicketComment;
+    }) => {
+      if (payload.ticketId !== id) return;
+      setComments((prev) =>
+        prev.some((c) => c._id === payload.comment._id)
+          ? prev
+          : [...prev, payload.comment]
+      );
+    };
+
+    socket.on('ticket:statusUpdated', handleStatusUpdated);
+    socket.on('ticket:commentAdded', handleCommentAdded);
+
+    return () => {
+      socket.emit('ticket:leave', id);
+      socket.off('ticket:statusUpdated', handleStatusUpdated);
+      socket.off('ticket:commentAdded', handleCommentAdded);
+    };
+  }, [id, accessToken]);
 
   const handleAssignToMe = async () => {
     if (!ticket) return;

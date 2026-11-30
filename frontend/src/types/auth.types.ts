@@ -43,6 +43,7 @@ export interface SignupResponseData {
 }
 
 export interface RefreshResponseData {
+  user: User;
   accessToken: string;
 }
 

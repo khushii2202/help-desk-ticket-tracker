@@ -41,7 +41,7 @@ export const refresh = asyncHandler(async (req: Request, res: Response) => {
     | string
     | undefined;
 
-  const { accessToken, refreshToken, refreshTokenExpiresAt } =
+  const { user, accessToken, refreshToken, refreshTokenExpiresAt } =
     await authService.refresh(incomingRefreshToken);
 
   setRefreshTokenCookie(res, refreshToken, refreshTokenExpiresAt);
@@ -49,6 +49,7 @@ export const refresh = asyncHandler(async (req: Request, res: Response) => {
   sendSuccess(res, {
     message: 'Token refreshed successfully',
     data: {
+      user,
       accessToken,
     },
   });
