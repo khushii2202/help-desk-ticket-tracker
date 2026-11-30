@@ -1,3 +1,4 @@
+import bcrypt from 'bcryptjs';
 import mongoose, { Document, Schema } from 'mongoose';
 import { UserRole } from '../types/enums';
 
@@ -8,6 +9,7 @@ export interface IUser extends Document {
   role: UserRole;
   createdAt: Date;
   updatedAt: Date;
+  comparePassword(candidatePassword: string): Promise<boolean>;
 }
 
 const userSchema = new Schema<IUser>(
@@ -44,5 +46,19 @@ const userSchema = new Schema<IUser>(
     versionKey: false,
   }
 );
+
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) {
+    return;
+  }
+  const salt = await bcrypt.genSalt(12);
+  this.password = await bcrypt.hash(this.password, salt);
+});
+
+userSchema.methods.comparePassword = async function (
+  candidatePassword: string
+): Promise<boolean> {
+  return bcrypt.compare(candidatePassword, this.password);
+};
 
 export const User = mongoose.model<IUser>('User', userSchema);

@@ -18,7 +18,6 @@ export interface ApiErrorOptions {
   statusCode?: number;
   message: string;
   errors?: unknown;
-  stack?: string;
 }
 
 export const sendSuccess = <T>(
@@ -48,7 +47,7 @@ export const sendSuccess = <T>(
 
 export const sendError = (
   res: Response,
-  { statusCode = 500, message, errors, stack }: ApiErrorOptions
+  { statusCode = 500, message, errors }: ApiErrorOptions
 ): Response => {
   const payload: Record<string, unknown> = {
     success: false,
@@ -57,10 +56,6 @@ export const sendError = (
 
   if (errors !== undefined) {
     payload.errors = errors;
-  }
-
-  if (stack !== undefined) {
-    payload.stack = stack;
   }
 
   return res.status(statusCode).json(payload);

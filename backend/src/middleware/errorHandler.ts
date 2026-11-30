@@ -73,15 +73,9 @@ export const errorHandler = (
     console.error('Unhandled Error:', err);
   }
 
-  const stack =
-    env.nodeEnv === 'development' && err instanceof Error
-      ? err.stack
-      : undefined;
-
   sendError(res, {
     statusCode,
     message,
     errors,
-    stack,
   });
 };

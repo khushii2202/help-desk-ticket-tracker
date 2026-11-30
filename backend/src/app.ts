@@ -1,21 +1,25 @@
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import express, { Application, Request, Response } from 'express';
+import express, { Application } from 'express';
 import helmet from 'helmet';
+import { env } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
-import { sendSuccess } from './utils/apiResponse';
+import routes from './routes';
 
 const app: Application = express();
 
 app.use(helmet());
-app.use(cors());
+app.use(
+  cors({
+    origin: env.corsOrigin,
+    credentials: true,
+  })
+);
+app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.get('/api/health', (_req: Request, res: Response) => {
-  sendSuccess(res, {
-    message: 'Support Ticket Tracker API is running',
-  });
-});
+app.use('/api', routes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
