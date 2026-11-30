@@ -3,8 +3,15 @@ import {
   ListTicketsParams,
   ListTicketsResponseData,
   Ticket,
+  TicketComment,
+  TicketStatus,
 } from '../types/ticket.types';
 import { makeRequest } from './makeRequest';
+
+export interface TicketDetailsResponseData {
+  ticket: Ticket;
+  comments: TicketComment[];
+}
 
 export const ticketApi = {
   listTickets: (params: ListTicketsParams) => {
@@ -27,5 +34,37 @@ export const ticketApi = {
       url: '/tickets',
       method: 'POST',
       data: payload,
+    }),
+
+  getTicketById: (id: string) =>
+    makeRequest<TicketDetailsResponseData>({
+      url: `/tickets/${id}`,
+      method: 'GET',
+    }),
+
+  updateTicketStatus: (id: string, status: TicketStatus) =>
+    makeRequest<{ ticket: Ticket }>({
+      url: `/tickets/${id}/status`,
+      method: 'PATCH',
+      data: { status },
+    }),
+
+  assignTicketToSelf: (id: string) =>
+    makeRequest<{ ticket: Ticket }>({
+      url: `/tickets/${id}/assign`,
+      method: 'PATCH',
+    }),
+
+  deleteTicket: (id: string) =>
+    makeRequest({
+      url: `/tickets/${id}`,
+      method: 'DELETE',
+    }),
+
+  addComment: (id: string, content: string) =>
+    makeRequest<{ comment: TicketComment }>({
+      url: `/tickets/${id}/comments`,
+      method: 'POST',
+      data: { content },
     }),
 };

@@ -1,8 +1,14 @@
-# Help Desk Ticket Tracker — Backend
+# Help Desk Ticket Tracker
 
-REST API for the Support Ticket Tracker built with **Node.js**, **Express**, **TypeScript**, and **MongoDB (Mongoose)** following a **Routes → Controller → Service → Repository** architecture.
+Full-stack Support Ticket Tracker built with **Node.js + Express + TypeScript + MongoDB (Mongoose)** on the backend and **React + TypeScript + Material UI (MUI)** on the frontend.
 
-## Tech Stack
+---
+
+## Backend (`backend/`)
+
+REST API following a **Routes → Controller → Service → Repository** architecture.
+
+### Tech Stack
 
 - **Runtime & Framework:** Node.js, Express 5, TypeScript
 - **Database:** MongoDB with Mongoose
@@ -136,3 +142,69 @@ Error:
   ]
 }
 ```
+
+---
+
+## Frontend (`frontend/`)
+
+Responsive pastel-themed SPA built with **React**, **TypeScript**, **Vite**, and **Material UI (MUI)**.
+
+### Tech Stack
+
+- **Framework & UI:** React 19, TypeScript, Vite, Material UI (`@mui/material`, `@mui/icons-material`)
+- **State Management:** Zustand (`useAuthStore`)
+- **HTTP & Auth:** Axios (`makeRequest` helper with `withCredentials: true` and automatic `401` refresh token retry)
+- **Routing:** React Router (`ProtectedRoute`, `PublicOnlyRoute`, `RoleRoute`)
+- **Validation & Notifications:** Zod, `react-hot-toast`
+
+### Project Structure (`frontend/src`)
+
+```text
+src/
+├── api/             # Reusable makeRequest helper, authApi, ticketApi, userApi
+├── components/      # AppLayout, AuthLayout, CreateTicketDialog, StateFeedback, Badges, Route guards
+├── hooks/           # Custom hooks (useDebounce)
+├── pages/           # Login, Signup, Dashboard, TicketDetails, Profile, AdminUsers
+├── store/           # Zustand authStore
+├── theme/           # Pastel responsive MUI theme
+├── types/           # TypeScript interfaces for auth, tickets, comments, pagination
+└── validations/     # Zod form validation schemas & validateWithZod helper
+```
+
+### Getting Started
+
+#### 1. Install Dependencies
+
+```bash
+cd frontend
+npm install
+```
+
+#### 2. Configure Environment Variables
+
+Copy `.env.example` to `.env`:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000/api
+```
+
+#### 3. Run the App
+
+```bash
+# Development server (http://localhost:5173)
+npm run dev
+
+# Typecheck
+npm run typecheck
+
+# Production build
+npm run build
+```
+
+### Pages & Role Behavior
+
+- `/login` & `/signup` — JWT authentication with Zod form validation and toast feedback
+- `/dashboard` — Role-scoped ticket listing (Employees see own tickets; Agents & Admins see all), debounced title search, status/priority filters, pagination, and ticket creation
+- `/tickets/:id` — Ticket details, comments, owner-only delete (when `open`), Agent/Admin **"Assign to me"** & status controls, and read-only notice for Employees
+- `/profile` — Logged-in user profile and role permissions
+- `/admin/users` — Admin-only user role management (`employee` | `agent` | `admin`)

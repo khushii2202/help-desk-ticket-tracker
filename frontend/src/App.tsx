@@ -6,10 +6,13 @@ import { authApi } from './api/authApi';
 import { AppLayout } from './components/AppLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { PublicOnlyRoute } from './components/PublicOnlyRoute';
+import { RoleRoute } from './components/RoleRoute';
+import { AdminUsersPage } from './pages/AdminUsersPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SignupPage } from './pages/SignupPage';
+import { TicketDetailsPage } from './pages/TicketDetailsPage';
 import { useAuthStore } from './store/authStore';
 import { theme } from './theme/theme';
 
@@ -64,7 +67,12 @@ export const App = () => {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/tickets/:id" element={<TicketDetailsPage />} />
               <Route path="/profile" element={<ProfilePage />} />
+
+              <Route element={<RoleRoute allowedRoles={['admin']} />}>
+                <Route path="/admin/users" element={<AdminUsersPage />} />
+              </Route>
             </Route>
           </Route>
 

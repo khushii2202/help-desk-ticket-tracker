@@ -14,3 +14,14 @@ export const createTicketSchema = z.object({
 
 export type CreateTicketFormValues = z.infer<typeof createTicketSchema>;
 export type CreateTicketFormErrors = FieldErrors<CreateTicketFormValues>;
+
+export const addCommentSchema = z.object({
+  content: z
+    .string()
+    .trim()
+    .min(1, 'Comment cannot be empty')
+    .max(2000, 'Comment cannot exceed 2000 characters'),
+});
+
+export type AddCommentFormValues = z.infer<typeof addCommentSchema>;
+export type AddCommentFormErrors = FieldErrors<AddCommentFormValues>;
