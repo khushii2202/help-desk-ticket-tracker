@@ -1,0 +1,18 @@
+export enum UserRole {
+  EMPLOYEE = 'employee',
+  AGENT = 'agent',
+  ADMIN = 'admin',
+}
+
+export enum TicketPriority {
+  LOW = 'low',
+  MEDIUM = 'medium',
+  HIGH = 'high',
+}
+
+export enum TicketStatus {
+  OPEN = 'open',
+  IN_PROGRESS = 'in_progress',
+  RESOLVED = 'resolved',
+  CLOSED = 'closed',
+}
