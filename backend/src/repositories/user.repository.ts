@@ -27,6 +27,18 @@ export class UserRepository {
   async create(data: CreateUserData): Promise<IUser> {
     return User.create(data);
   }
+
+  async findAll(): Promise<IUser[]> {
+    return User.find().sort({ createdAt: -1 }).exec();
+  }
+
+  async updateRole(id: string, role: UserRole): Promise<IUser | null> {
+    return User.findByIdAndUpdate(
+      id,
+      { role },
+      { new: true, runValidators: true }
+    ).exec();
+  }
 }
 
 export const userRepository = new UserRepository();
