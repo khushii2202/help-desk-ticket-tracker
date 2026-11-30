@@ -1,0 +1,73 @@
+import { CssBaseline, ThemeProvider } from '@mui/material';
+import { useEffect } from 'react';
+import { Toaster } from 'react-hot-toast';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { authApi } from './api/authApi';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { PublicOnlyRoute } from './components/PublicOnlyRoute';
+import { DashboardPage } from './pages/DashboardPage';
+import { LoginPage } from './pages/LoginPage';
+import { SignupPage } from './pages/SignupPage';
+import { useAuthStore } from './store/authStore';
+import { theme } from './theme/theme';
+
+export const App = () => {
+  const { setAuth, setInitialized, clearAuth } = useAuthStore();
+
+  useEffect(() => {
+    const restoreSession = async () => {
+      try {
+        const refreshRes = await authApi.refresh();
+        const accessToken = refreshRes.data?.accessToken;
+        if (accessToken) {
+          useAuthStore.getState().setAccessToken(accessToken);
+          const profileRes = await authApi.getProfile();
+          if (profileRes.data?.user) {
+            setAuth(profileRes.data.user, accessToken);
+          }
+        }
+      } catch {
+        clearAuth();
+      } finally {
+        setInitialized(true);
+      }
+    };
+
+    restoreSession();
+  }, [setAuth, setInitialized, clearAuth]);
+
+  return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 3500,
+          style: {
+            borderRadius: '12px',
+            background: '#FFFFFF',
+            color: '#2D3142',
+            border: '1px solid #ECEEF6',
+            boxShadow: '0 8px 24px rgba(45, 49, 66, 0.08)',
+          },
+        }}
+      />
+      <BrowserRouter>
+        <Routes>
+          <Route element={<PublicOnlyRoute />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
+          </Route>
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </ThemeProvider>
+  );
+};
+
+export default App;
