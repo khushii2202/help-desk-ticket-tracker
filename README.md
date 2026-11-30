@@ -14,15 +14,17 @@ REST API following a **Routes → Controller → Service → Repository** archit
 - **Database:** MongoDB with Mongoose
 - **Authentication:** JWT Access Token (`Authorization: Bearer <token>`) + Refresh Token (`httpOnly` cookie with rotation stored hashed in MongoDB)
 - **Validation:** Zod
-- **Security:** `helmet`, `cors` (with credentials), `bcryptjs`, `cookie-parser`
+- **Real-time:** Socket.IO (`socket.io`) for live ticket status & comment updates
+- **Security:** `helmet`, `cors` (with credentials), `bcryptjs`, `cookie-parser`, `express-rate-limit`
+- **Testing:** Vitest, Supertest, `mongodb-memory-server`
 
 ## Project Structure (`backend/src`)
 
 ```text
 src/
-├── config/          # Environment validation (env.ts) and MongoDB connection (db.ts)
+├── config/          # Environment validation (env.ts), MongoDB (db.ts), Socket.IO (socket.ts)
 ├── controllers/     # HTTP request/response handlers (auth, ticket, user)
-├── middleware/      # Auth/role guards, Zod validators, central error & 404 handlers
+├── middleware/      # Auth/role guards, Zod validators, rateLimiters, central error & 404 handlers
 ├── models/          # Mongoose schemas (User, Ticket, Comment, RefreshToken)
 ├── repositories/    # Database query layer
 ├── routes/          # Express route definitions mounted under /api
@@ -82,6 +84,9 @@ npm run dev
 
 # Typecheck
 npm run typecheck
+
+# Run automated API tests
+npm test
 
 # Production build & start
 npm run build
@@ -156,12 +161,13 @@ Responsive pastel-themed SPA built with **React**, **TypeScript**, **Vite**, and
 - **HTTP & Auth:** Axios (`makeRequest` helper with `withCredentials: true` and automatic `401` refresh token retry)
 - **Routing:** React Router (`ProtectedRoute`, `PublicOnlyRoute`, `RoleRoute`)
 - **Validation & Notifications:** Zod, `react-hot-toast`
+- **Real-time:** `socket.io-client` for live status & comment updates
 
 ### Project Structure (`frontend/src`)
 
 ```text
 src/
-├── api/             # Reusable makeRequest helper, authApi, ticketApi, userApi
+├── api/             # Reusable makeRequest helper, Socket.IO client, authApi, ticketApi, userApi
 ├── components/      # AppLayout, AuthLayout, CreateTicketDialog, StateFeedback, Badges, Route guards
 ├── hooks/           # Custom hooks (useDebounce)
 ├── pages/           # Login, Signup, Dashboard, TicketDetails, Profile, AdminUsers
